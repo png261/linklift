@@ -36,8 +36,14 @@ Private by design
 
 ## Graphics (in this folder)
 - Store icon 128x128: ../public/icon/128.png
-- Screenshots 1280x800: screenshot-1-light.png, screenshot-2-dark.png
+- Screenshots 1280x800: screenshot-1-light.png, screenshot-2-dark.png, screenshot-3-formats.png, screenshot-4-shortcut.png
 - Small promo tile 440x280: promo-small-440x280.png
+- Marquee promo tile 1400x560: promo-marquee-1400x560.png
+
+## Links
+- Global promo video: https://www.youtube.com/watch?v=DLSU9X835Do
+- Homepage URL: https://png261.github.io/linklift/
+- Support URL: https://github.com/png261/linklift/issues
 
 ## Distribution
 - Visibility: Public, all regions, free.
