@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LinkLift promo</title>
+<style>
+  #lk { position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; overflow:hidden;
+    font-family:system-ui,-apple-system,"SF Pro Display","Inter","Helvetica Neue",Arial,sans-serif; color:#14162a;
+    -webkit-font-smoothing:antialiased; }
+  #lk * { box-sizing:border-box; }
+  .bg, .blob, .scene { position:absolute; }
+  .bg { inset:0; }
+  .blob { border-radius:50%; filter:blur(90px); }
+  .scene { inset:0; display:none; transform-origin:50% 50%; }
+  .abs { position:absolute; }
+  .mono { font-family:"SF Mono",ui-monospace,Menlo,Monaco,monospace; }
+  .h { font-weight:700; letter-spacing:-0.035em; line-height:1.04; white-space:nowrap; }
+  .sub { font-weight:500; color:#5d6180; letter-spacing:-0.01em; white-space:nowrap; }
+  .grad { background:linear-gradient(120deg,#5b5fef,#8b5cf6); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .card { background:#fff; border:1.5px solid #e6e7f2; border-radius:28px; box-shadow:0 30px 70px -30px rgba(40,44,120,.28), 0 2px 6px rgba(20,22,42,.04); }
+  .key { display:inline-flex; align-items:center; justify-content:center; background:#fff; border:1.5px solid #d9dbea; border-bottom-width:5px;
+    border-radius:16px; font-weight:650; color:#14162a; }
+  .shot { border-radius:26px; box-shadow:0 50px 110px -40px rgba(40,44,120,.55), 0 0 0 1.5px rgba(20,22,42,.08); display:block; }
+  .step { display:flex; align-items:center; gap:22px; padding:0 30px; height:112px; width:500px; }
+  .num { width:54px; height:54px; border-radius:50%; background:#eef0ff; color:#5b5fef; font-weight:700; font-size:28px; display:flex; align-items:center; justify-content:center; flex:none; }
+  .steplabel { font-size:32px; font-weight:600; letter-spacing:-0.02em; white-space:nowrap; }
+  .row { position:absolute; left:14px; right:14px; height:150px; border-radius:20px; display:flex; align-items:center; gap:30px; padding:0 30px; }
+  .rowname { font-size:36px; font-weight:650; letter-spacing:-0.02em; white-space:nowrap; }
+  .rowex { font-size:25px; color:#5d6180; margin-top:10px; white-space:nowrap; line-height:1.3; }
+  .check { width:52px; height:52px; border-radius:50%; background:#17a34a; display:flex; align-items:center; justify-content:center; flex:none; }
+  .pline { display:flex; align-items:center; gap:26px; font-size:50px; font-weight:600; letter-spacing:-0.025em; color:#fff; white-space:nowrap; }
+  .chip { display:inline-flex; align-items:center; height:60px; padding:0 26px; border-radius:16px; font-size:28px; }
+</style>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+
+// ---------- timeline (scene starts follow the recorded voiceover lines) ----------
+const S = [0, 7.2, 12.9, 21.7, 26.7, 32.2, 39.5];
+const DUR = S[6];
+const ev = (t, sfx, gain = 0.45, pan = 0) => ({ t, sfx, gain, pan });
+const st = new ExplainerStage({
+  id: "linklift-promo", title: "LinkLift - Copy any page as a link, in one click", duration: DUR, fps: 30, bg: "#fbfbfe",
+  chapters: [], captions: [],
+  events: [
+    ev(2.7,"pop",.4,-.4), ev(4.13,"pop",.4,0), ev(5.3,"pop",.4,.4),
+    ev(5.55,"keystroke",.4), ev(5.85,"keystroke",.4), ev(6.15,"keystroke",.4), ev(6.45,"keystroke",.4),
+    ev(7.15,"whoosh",.35), ev(8.78,"click",.6,.3), ev(8.86,"pop",.45,.3),
+    ev(10.6,"keystroke",.5,-.3), ev(11.27,"keystroke",.5,-.2), ev(11.9,"keystroke",.5,-.1), ev(12.1,"chime",.4),
+    ev(12.85,"whoosh",.35),
+    ev(14.6,"data_tick",.45,.3), ev(15.38,"data_tick",.45,.3), ev(16.33,"data_tick",.45,.3), ev(17.26,"data_tick",.45,.3), ev(18.95,"data_tick",.45,.3),
+    ev(21.65,"whoosh",.35), ev(23.6,"marker",.4), ev(24.9,"whoosh",.3), ev(25.7,"chime",.42),
+    ev(26.65,"whoosh",.3), ev(28.77,"pop",.4,-.3), ev(30.06,"pop",.4,-.3), ev(31.06,"pop",.4,-.3),
+    ev(32.15,"whoosh",.35), ev(32.6,"pop",.45), ev(36.2,"chime",.45),
+  ],
+});
+st.meta.bgm = "bento_warm";
+
+// ---------- helpers (pure functions of t) ----------
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, k) => a + (b - a) * k;
+const outCubic = x => 1 - Math.pow(1 - clamp(x), 3);
+const inCubic = x => Math.pow(clamp(x), 3);
+const inOut = x => { x = clamp(x); return x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x+2, 3)/2; };
+const back = x => { x = clamp(x); const c = 1.70158; return 1 + (c+1)*Math.pow(x-1,3) + c*Math.pow(x-1,2); };
+const P = (t, at, d = 0.5) => clamp((t - at) / d);
+const mix = (c1, c2, k) => { const h = c => [1,3,5].map(i => parseInt(c.slice(i,i+2),16)); const a = h(c1), b = h(c2);
+  return "rgb(" + a.map((v,i) => Math.round(lerp(v,b[i],k))).join(",") + ")"; };
+// rise-in: opacity + translateY
+const rise = (el, k, dy = 34) => { const e = outCubic(k); el.style.opacity = e.toFixed(3); el.style.transform = "translateY(" + ((1-e)*dy).toFixed(2) + "px)"; };
+const popIn = (el, k, extra = "") => { el.style.opacity = outCubic(k*2.2).toFixed(3); el.style.transform = extra + " scale(" + lerp(.6,1,back(k)).toFixed(4) + ")"; };
+
+const LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="100%" height="100%"><defs><linearGradient id="GID" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect x="8" y="8" width="112" height="112" rx="26" fill="url(#GID)"/><g transform="rotate(-45 64 64)" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"><rect x="22" y="50" width="48" height="28" rx="14"/><rect x="58" y="50" width="48" height="28" rx="14"/></g></svg>';
+let gid = 0; const logo = () => LOGO.replaceAll("GID", "lg" + (gid++));
+const TICK = (s=28,c="#fff") => '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+const root = document.createElement("div"); root.id = "lk";
+root.innerHTML = `
+<div class="bg" id="bg"></div>
+<div class="blob" id="b1" style="width:900px;height:900px;background:#5b5fef;"></div>
+<div class="blob" id="b2" style="width:820px;height:820px;background:#8b5cf6;"></div>
+
+<!-- 1 · the problem -->
+<div class="scene" id="s0">
+  <div class="abs h" id="s0h" style="left:0;width:1920px;top:176px;text-align:center;font-size:74px;"><span data-rc="headline">Sharing a link shouldn't take three steps.</span></div>
+  <div class="abs" style="left:170px;top:400px;display:flex;gap:40px;">
+    <div class="card step" id="st0"><div class="num">1</div><div class="steplabel" data-rc="label">Copy the address</div></div>
+    <div class="card step" id="st1"><div class="num">2</div><div class="steplabel" data-rc="label">Copy the title</div></div>
+    <div class="card step" id="st2"><div class="num">3</div><div class="steplabel" data-rc="label">Type the brackets</div></div>
+  </div>
+  <div class="abs card mono" id="s0field" style="left:170px;top:626px;width:1580px;height:150px;display:flex;align-items:center;padding:0 44px;font-size:38px;white-space:pre;border-radius:24px;">
+    <span id="k0" style="color:#5b5fef;font-weight:700">[</span><span id="tt">Markdown - Wikipedia</span><span id="k1" style="color:#5b5fef;font-weight:700">]</span><span id="sp"> </span><span id="k2" style="color:#5b5fef;font-weight:700">(</span><span id="uu" style="color:#5d6180">https://en.wikipedia.org/wiki/Markdown</span><span id="k3" style="color:#5b5fef;font-weight:700">)</span><span id="caret" style="display:inline-block;width:3px;height:48px;background:#14162a;margin-left:4px;"></span>
+  </div>
+  <div class="abs sub" id="s0sub" style="left:0;width:1920px;top:836px;text-align:center;font-size:34px;"><span data-rc="sub">Every time. By hand.</span></div>
+</div>
+
+<!-- 2 · one click / one shortcut -->
+<div class="scene" id="s1">
+  <div class="abs" id="s1brand" style="left:150px;top:250px;display:flex;align-items:center;gap:20px;">
+    <div style="width:68px;height:68px;">LOGO_A</div><div data-rc="brand" style="font-size:40px;font-weight:650;letter-spacing:-0.02em;">LinkLift</div>
+  </div>
+  <div class="abs h" id="s1h1" data-rc="headline" style="left:144px;top:360px;font-size:150px;">One click.</div>
+  <div class="abs h" id="s1h2" data-rc="headline" style="left:144px;top:520px;font-size:150px;color:#17a34a;">Copied.</div>
+  <div class="abs" style="left:150px;top:770px;display:flex;align-items:center;gap:20px;">
+    <div class="sub" id="s1or" data-rc="sub" style="font-size:38px;margin-right:12px;">Or one shortcut</div>
+    <div class="key" id="kA" data-rc="key" style="height:88px;padding:0 30px;font-size:36px;">Alt</div>
+    <div class="key" id="kS" data-rc="key" style="height:88px;padding:0 30px;font-size:36px;">Shift</div>
+    <div class="key" id="kC" data-rc="key" style="height:88px;width:88px;font-size:36px;">C</div>
+  </div>
+  <div class="abs card" id="tbar" style="left:1150px;top:84px;width:560px;height:66px;border-radius:20px;display:flex;align-items:center;padding:0 14px 0 14px;gap:14px;">
+    <div class="mono" style="flex:1;height:40px;border-radius:20px;background:#f2f3fa;color:#5d6180;font-size:20px;display:flex;align-items:center;padding:0 20px;">en.wikipedia.org/wiki/Markdown</div>
+    <div id="tbicon" style="width:42px;height:42px;border-radius:12px;">LOGO_B</div>
+  </div>
+  <div class="abs" id="ring" style="left:1667px;top:117px;width:0;height:0;"><div id="ringc" style="position:absolute;border:3px solid #5b5fef;border-radius:50%;"></div></div>
+  <img class="abs shot" id="shot1" src="popup-light.png" style="left:1240px;top:168px;width:470px;height:807px;transform-origin:92% 0%;">
+  <svg class="abs" id="cursor" width="44" height="44" viewBox="0 0 24 24" style="left:0;top:0;filter:drop-shadow(0 4px 6px rgba(20,22,42,.35));"><path d="M5 3l13 8-5.6 1.4L15.6 19l-2.7 1.2-3.1-6.5L5 17z" fill="#14162a" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+</div>
+
+<!-- 3 · five formats -->
+<div class="scene" id="s2">
+  <div class="abs h" id="s2h" data-rc="headline" style="left:144px;top:360px;font-size:132px;">Five<br>formats.</div>
+  <div class="abs" id="s2sub" style="left:150px;top:690px;display:flex;align-items:center;gap:14px;">
+    <div class="sub" data-rc="sub" style="font-size:38px;">Press</div>
+    <div class="key" style="height:62px;width:62px;font-size:30px;border-radius:14px;">1</div>
+    <div class="sub" style="font-size:38px;">to</div>
+    <div class="key" style="height:62px;width:62px;font-size:30px;border-radius:14px;">5</div>
+    <div class="sub" data-rc="sub" style="font-size:38px;">to switch.</div>
+  </div>
+  <div class="abs card" id="s2card" style="left:850px;top:138px;width:920px;height:806px;">
+    <div class="abs" id="hl" style="left:14px;right:14px;height:150px;top:28px;border-radius:20px;background:#eef0ff;"></div>
+    ROWS
+  </div>
+</div>
+
+<!-- 4 · clean links -->
+<div class="scene" id="s3">
+  <div class="abs h" id="s3h" style="left:0;width:1920px;top:224px;text-align:center;font-size:138px;"><span data-rc="headline">Clean links.</span></div>
+  <div class="abs sub" id="s3sub" style="left:0;width:1920px;top:410px;text-align:center;font-size:38px;"><span data-rc="sub">Tracking parameters such as utm_source, fbclid and gclid are removed.</span></div>
+  <div class="abs card mono" id="s3card" style="left:120px;top:574px;width:1680px;height:150px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:34px;white-space:pre;">
+    <span id="cl" style="display:inline-block;">https://en.wikipedia.org/wiki/Markdown</span><span id="tr0" style="display:inline-block;">?utm_source=newsletter</span><span id="tr1" style="display:inline-block;">&amp;fbclid=abc123</span>
+  </div>
+  <div class="abs" id="s3ok" style="left:0;width:1920px;top:794px;display:flex;justify-content:center;">
+    <div style="display:flex;align-items:center;gap:20px;"><div class="check">TICK</div><div data-rc="label" style="font-size:40px;font-weight:650;color:#17a34a;letter-spacing:-0.02em;">Clean link, ready to paste</div></div>
+  </div>
+</div>
+
+<!-- 5 · private by design (dark) -->
+<div class="scene" id="s4">
+  <div class="abs h" id="s4h" data-rc="headline" style="left:144px;top:176px;font-size:112px;color:#fff;">Private by design.</div>
+  <div class="abs" style="left:150px;top:376px;display:flex;flex-direction:column;gap:34px;">
+    <div class="pline" id="p0"><div class="check">TICK</div><div data-rc="label">No data collected</div></div>
+    <div class="pline" id="p1"><div class="check">TICK</div><div data-rc="label">No server</div></div>
+    <div class="pline" id="p2"><div class="check">TICK</div><div data-rc="label">No account</div></div>
+  </div>
+  <div class="abs" id="s4perm" style="left:150px;top:700px;display:flex;align-items:center;gap:18px;">
+    <div data-rc="sub" style="font-size:34px;font-weight:500;color:#a9acc8;white-space:nowrap;margin-right:6px;">Only two permissions</div>
+    <div class="chip mono" data-rc="chip" style="background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.16);color:#d9dbff;">activeTab</div>
+    <div class="chip mono" data-rc="chip" style="background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.16);color:#d9dbff;">storage</div>
+  </div>
+  <img class="abs shot" id="shotL" src="popup-light.png" style="left:1385px;top:196px;width:386px;height:663px;">
+  <img class="abs shot" id="shotD" src="popup-dark.png" style="left:1100px;top:120px;width:480px;height:824px;box-shadow:0 60px 120px -30px rgba(0,0,0,.7), 0 0 0 1.5px rgba(255,255,255,.12);">
+</div>
+
+<!-- 6 · logo + call to action -->
+<div class="scene" id="s5">
+  <div class="abs" id="s5logo" style="left:870px;top:140px;width:180px;height:180px;filter:drop-shadow(0 30px 40px rgba(91,95,239,.35));">LOGO_C</div>
+  <div class="abs h" id="s5name" style="left:0;width:1920px;top:350px;text-align:center;font-size:140px;"><span data-rc="headline">LinkLift</span></div>
+  <div class="abs sub" id="s5tag" style="left:0;width:1920px;top:520px;text-align:center;font-size:48px;color:#3b3e5c;"><span data-rc="sub">Copy any page as a link, in one click.</span></div>
+  <div class="abs" id="s5btnw" style="left:0;width:1920px;top:660px;display:flex;justify-content:center;">
+    <div id="s5btn" data-rc="cta" style="height:112px;padding:0 64px;border-radius:56px;background:linear-gradient(120deg,#5b5fef,#8b5cf6);color:#fff;font-size:44px;font-weight:650;letter-spacing:-0.02em;display:flex;align-items:center;white-space:nowrap;box-shadow:0 30px 60px -20px rgba(91,95,239,.6);">Add to Chrome. It's free.</div>
+  </div>
+  <div class="abs mono" id="s5url" style="left:0;width:1920px;top:838px;text-align:center;font-size:32px;color:#5d6180;"><span data-rc="sub">github.com/png261/linklift</span></div>
+  <div class="abs sub" id="s5os" style="left:0;width:1920px;top:900px;text-align:center;font-size:28px;color:#8487a3;"><span data-rc="sub">Free and open source</span></div>
+</div>
+`;
+
+const ROWDATA = [
+  ["1", "Markdown", '<span class="mono">[Page title](https://example.com)</span>'],
+  ["2", "Rich text link", '<span style="color:#4f46e5;text-decoration:underline;font-weight:600">Page title</span><span style="margin-left:18px">clickable in Google Docs, Gmail, Notion, Slack</span>'],
+  ["3", "HTML", '<span class="mono">&lt;a href="https://example.com"&gt;Page title&lt;/a&gt;</span>'],
+  ["4", "Title and URL", '<span class="mono">Page title</span><span style="margin:0 14px;color:#a3a6c0">then</span><span class="mono">https://example.com</span>'],
+  ["5", "URL only", '<span class="mono">https://example.com</span>'],
+];
+const rowsHtml = ROWDATA.map(([n, name, ex], i) =>
+  '<div class="row" id="r' + i + '" style="top:' + (28 + i * 150) + 'px;"><div class="key" id="rk' + i + '" style="width:70px;height:70px;font-size:32px;flex:none;">' + n +
+  '</div><div><div class="rowname" id="rn' + i + '" data-rc="label">' + name + '</div><div class="rowex">' + ex + '</div></div></div>').join("");
+root.innerHTML = root.innerHTML.replace("ROWS", rowsHtml).replace("LOGO_A", logo()).replace("LOGO_B", logo()).replace("LOGO_C", logo()).replaceAll("TICK", TICK());
+st.domLayer.appendChild(root);
+const $ = id => root.querySelector("#" + id);
+const scenes = [0,1,2,3,4,5].map(i => $("s" + i));
+
+function sceneAlpha(i, t) {
+  const a = S[i], b = S[i+1];
+  if (t < a || t >= b) return 0;
+  const fin = outCubic((t - a) / 0.5);
+  const fout = i === 5 ? 1 : outCubic((b - t) / 0.32);
+  return Math.min(fin, fout);
+}
+
+st.start(t => {
+  // fit the fixed 1920x1080 composition (16:9 native; letter-fit if previewed in portrait)
+  const fit = Math.min(st.W / 1920, st.H / 1080);
+  root.style.transform = "translate(" + ((st.W - 1920*fit)/2) + "px," + ((st.H - 1080*fit)/2) + "px) scale(" + fit + ")";
+
+  // background: light, dipping to ink for the privacy act
+  const dark = inOut(P(t, S[4] - 0.3, 0.6)) - inOut(P(t, S[5] - 0.3, 0.6));
+  $("bg").style.background = mix("#fbfbfe", "#14162a", dark);
+  const b1 = $("b1"), b2 = $("b2");
+  b1.style.opacity = lerp(0.16, 0.34, dark); b2.style.opacity = lerp(0.15, 0.30, dark);
+  b1.style.left = (-260 + 90*Math.sin(t*0.21)) + "px"; b1.style.top = (-380 + 60*Math.cos(t*0.17)) + "px";
+  b2.style.left = (1330 + 80*Math.cos(t*0.19)) + "px"; b2.style.top = (560 + 70*Math.sin(t*0.23)) + "px";
+
+  scenes.forEach((el, i) => {
+    const a = sceneAlpha(i, t);
+    if (a <= 0) { el.style.display = "none"; return; }
+    el.style.display = "block";
+    el.style.opacity = a.toFixed(3);
+    const k = (t - S[i]) / (S[i+1] - S[i]);
+    el.style.transform = "scale(" + (1 + 0.022 * k).toFixed(5) + ")";   // slow push-in so the frame breathes
+  });
+
+  // ---- scene 1: three manual steps ----
+  if (t < S[1]) {
+    rise($("s0h"), P(t, 0.15, 0.6));
+    [2.7, 4.13, 5.3].forEach((at, i) => rise($("st" + i), P(t, at - 0.05, 0.45), 26));
+    rise($("s0field"), P(t, 1.9, 0.5), 26);
+    const show = (id, on) => { $(id).style.display = on ? "inline" : "none"; };
+    show("uu", t >= 2.95); show("tt", t >= 4.4); show("sp", t >= 4.4 && t < 6.15);
+    show("k0", t >= 5.55); show("k1", t >= 5.85); show("k2", t >= 6.15); show("k3", t >= 6.45);
+    $("caret").style.opacity = (Math.floor(t * 2.2) % 2 === 0 || (t > 5.4 && t < 6.6)) ? 1 : 0;
+    rise($("s0sub"), P(t, 6.5, 0.4), 16);
+  }
+
+  // ---- scene 2: one click, one shortcut ----
+  if (t >= S[1] && t < S[2]) {
+    const a = S[1];
+    rise($("s1brand"), P(t, a + 0.1, 0.5), 20);
+    rise($("s1h1"), P(t, a + 0.95, 0.5));
+    rise($("s1h2"), P(t, 9.15, 0.45));
+    rise($("tbar"), P(t, a + 0.1, 0.5), 20);
+    // cursor glides to the toolbar button and clicks on "click"
+    const g = inOut(P(t, a + 0.35, 1.15));
+    const cx = lerp(1330, 1660, g), cy = lerp(520, 118, g) - 60*Math.sin(Math.PI*g);
+    const press = 1 - 0.14 * Math.sin(Math.PI * P(t, 8.72, 0.22));
+    const cur = $("cursor"); cur.style.transform = "translate(" + cx.toFixed(1) + "px," + cy.toFixed(1) + "px) scale(" + press.toFixed(3) + ")";
+    cur.style.opacity = (1 - P(t, 9.6, 0.4)).toFixed(3);
+    $("tbicon").style.transform = "scale(" + (1 - 0.12*Math.sin(Math.PI*P(t, 8.74, 0.25))).toFixed(3) + ")";
+    const rk = P(t, 8.78, 0.6), rc = $("ringc"), rs = 20 + 90*outCubic(rk);
+    rc.style.width = rc.style.height = rs + "px"; rc.style.left = rc.style.top = (-rs/2) + "px";
+    rc.style.opacity = (rk > 0 && rk < 1) ? (0.7*(1-rk)).toFixed(3) : 0;
+    const sk = P(t, 8.84, 0.55), shot = $("shot1");
+    shot.style.opacity = outCubic(sk*2).toFixed(3);
+    shot.style.transform = "scale(" + lerp(.72, 1, back(sk)).toFixed(4) + ")";
+    rise($("s1or"), P(t, 9.4, 0.4), 16);
+    [["kA",10.6],["kS",11.27],["kC",11.9]].forEach(([id, at]) => {
+      const el = $(id), k = P(t, at - 0.05, 0.35), dn = Math.sin(Math.PI * P(t, at, 0.3));
+      el.style.opacity = outCubic(k*2).toFixed(3);
+      el.style.transform = "translateY(" + ((1-outCubic(k))*18 + dn*5).toFixed(2) + "px)";
+      const lit = clamp(P(t, at, 0.15)) * (1 - 0.0);
+      el.style.borderColor = mix("#d9dbea", "#5b5fef", lit); el.style.color = mix("#14162a", "#4f46e5", lit);
+      el.style.boxShadow = "0 14px 30px -14px rgba(91,95,239," + (0.5*lit).toFixed(2) + ")";
+    });
+  }
+
+  // ---- scene 3: five formats ----
+  if (t >= S[2] && t < S[3]) {
+    const a = S[2];
+    rise($("s2h"), P(t, a + 0.2, 0.55));
+    rise($("s2sub"), P(t, 19.75, 0.45), 18);
+    rise($("s2card"), P(t, a + 0.25, 0.6), 40);
+    const at = [14.6, 15.38, 16.33, 17.26, 18.95];
+    let pos = 0, any = P(t, at[0] - 0.1, 0.3);
+    for (let i = 1; i < 5; i++) pos += inOut(P(t, at[i] - 0.12, 0.3));
+    const hl = $("hl"); hl.style.top = (28 + pos * 150) + "px"; hl.style.opacity = any.toFixed(3);
+    for (let i = 0; i < 5; i++) {
+      const act = clamp(1 - Math.abs(pos - i) * 1.6) * any;
+      const seen = any === 0 ? 1 : 1;
+      rise($("r" + i), P(t, a + 0.45 + i * 0.09, 0.45), 22);
+      $("rn" + i).style.color = mix("#14162a", "#4f46e5", act);
+      const kk = $("rk" + i), tap = Math.sin(Math.PI * P(t, 20.05 + i * 0.16, 0.24));
+      const lit = Math.max(act, tap);
+      kk.style.borderColor = mix("#d9dbea", "#5b5fef", lit); kk.style.color = mix("#14162a", "#4f46e5", lit);
+      kk.style.background = mix("#ffffff", "#f3f4ff", lit);
+      kk.style.transform = "translateY(" + (tap * 5).toFixed(2) + "px)";
+    }
+  }
+
+  // ---- scene 4: clean links ----
+  if (t >= S[3] && t < S[4]) {
+    const a = S[3];
+    rise($("s3h"), P(t, a + 0.2, 0.55));
+    rise($("s3sub"), P(t, a + 0.7, 0.5), 18);
+    rise($("s3card"), P(t, a + 0.45, 0.55), 30);
+    const mark = P(t, 23.55, 0.3);
+    const w = $("tr0").offsetWidth + $("tr1").offsetWidth;
+    let slide = 0;
+    ["tr0", "tr1"].forEach((id, i) => {
+      const el = $(id), f = P(t, 24.85 + i * 0.14, 0.75), e = inCubic(f);
+      el.style.color = mix("#5d6180", "#e5484d", mark);
+      el.style.textDecoration = mark > 0.5 ? "line-through" : "none";
+      el.style.transform = "translateY(" + (e * 330).toFixed(1) + "px) rotate(" + (e * (i ? 13 : -9)).toFixed(2) + "deg)";
+      el.style.opacity = (1 - clamp(f * 1.25)).toFixed(3);
+    });
+    slide = inOut(P(t, 25.2, 0.6));
+    $("cl").style.transform = "translateX(" + (slide * w / 2).toFixed(1) + "px)";
+    $("cl").style.color = mix("#14162a", "#17a34a", inOut(P(t, 25.55, 0.35)));
+    $("s3card").style.borderColor = mix("#e6e7f2", "#17a34a", 0.55 * inOut(P(t, 25.55, 0.35)));
+    popIn($("s3ok"), P(t, 25.65, 0.45));
+  }
+
+  // ---- scene 5: private by design ----
+  if (t >= S[4] && t < S[5]) {
+    const a = S[4];
+    rise($("s4h"), P(t, a + 0.25, 0.55));
+    [28.77, 30.06, 31.06].forEach((at, i) => rise($("p" + i), P(t, at - 0.08, 0.4), 22));
+    rise($("s4perm"), P(t, 31.35, 0.4), 18);
+    const k1 = outCubic(P(t, a + 0.3, 0.8)), k2 = outCubic(P(t, a + 0.55, 0.8));
+    const d = $("shotD"), l = $("shotL");
+    d.style.opacity = k1.toFixed(3); d.style.transform = "translateY(" + ((1-k1)*60).toFixed(1) + "px) rotate(-2deg)";
+    l.style.opacity = k2.toFixed(3); l.style.transform = "translate(" + ((1-k2)*-70).toFixed(1) + "px," + ((1-k2)*30).toFixed(1) + "px) rotate(4deg)";
+  }
+
+  // ---- scene 6: logo and call to action ----
+  if (t >= S[5]) {
+    const a = S[5];
+    popIn($("s5logo"), P(t, a + 0.3, 0.6));
+    rise($("s5name"), P(t, a + 0.45, 0.55), 28);
+    rise($("s5tag"), P(t, 33.5, 0.5), 20);
+    const bk = P(t, 36.05, 0.5), pulse = 1 + 0.018 * Math.sin((t - 36.6) * 2.6) * clamp((t - 36.6) * 2);
+    const btn = $("s5btn"); btn.style.opacity = outCubic(bk * 2).toFixed(3);
+    btn.style.transform = "scale(" + (lerp(.8, 1, back(bk)) * pulse).toFixed(4) + ")";
+    rise($("s5url"), P(t, 36.9, 0.45), 14);
+    rise($("s5os"), P(t, 37.3, 0.45), 14);
+  }
+});
+</script>
+</body>
+</html>

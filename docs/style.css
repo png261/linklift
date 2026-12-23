@@ -79,6 +79,9 @@ h2 { margin: 0; font-size: clamp(26px, 3.2vw, 36px); letter-spacing: -0.025em; l
 h3 { margin: 0 0 6px; font-size: 17px; letter-spacing: -0.01em; }
 .sub { margin: 10px 0 30px; color: var(--muted); font-size: 17px; }
 
+/* Video */
+.film { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
+
 /* Demo */
 .demo { padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); display: grid; gap: 16px; }
 .demo-page { display: flex; align-items: center; gap: 12px; min-width: 0; }

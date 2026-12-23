@@ -1,0 +1,80 @@
+1
+00:00:00,500 --> 00:00:02,519
+Sharing a link shouldn't take three steps.
+
+2
+00:00:02,705 --> 00:00:03,941
+Copy the address.
+
+3
+00:00:04,130 --> 00:00:05,109
+Copy the title.
+
+4
+00:00:05,298 --> 00:00:06,990
+Then type the brackets by hand.
+
+5
+00:00:07,700 --> 00:00:09,217
+LinkLift does it in one click.
+
+6
+00:00:09,402 --> 00:00:10,417
+Or one shortcut.
+
+7
+00:00:10,606 --> 00:00:12,356
+Alt, Shift, C.
+
+8
+00:00:13,400 --> 00:00:14,414
+Five formats.
+
+9
+00:00:14,600 --> 00:00:19,692
+Markdown, rich text, HTML, title and URL, or just the URL.
+
+10
+00:00:19,880 --> 00:00:21,315
+Press one to five to switch.
+
+11
+00:00:22,200 --> 00:00:23,425
+It cleans your links, too.
+
+12
+00:00:23,610 --> 00:00:25,559
+Tracking parameters simply fall away.
+
+13
+00:00:27,200 --> 00:00:28,588
+And it's private by design.
+
+14
+00:00:28,774 --> 00:00:29,870
+No data collected.
+
+15
+00:00:30,059 --> 00:00:30,875
+No server.
+
+16
+00:00:31,064 --> 00:00:31,809
+No account.
+
+17
+00:00:32,700 --> 00:00:33,376
+LinkLift.
+
+18
+00:00:33,561 --> 00:00:35,966
+Copy any page as a link, in one click.
+
+19
+00:00:36,155 --> 00:00:37,029
+Add it to Chrome.
+
+20
+00:00:37,218 --> 00:00:37,952
+It's free.
+

@@ -6,3 +6,6 @@ stats.html
 .env.*
 *.log
 .DS_Store
+video/.venv
+video/out
+__pycache__
