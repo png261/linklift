@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LinkLift</title>
+  </head>
+  <body>
+    <header class="brand">
+      <img src="/icon/48.png" alt="" width="28" height="28" />
+      <div class="brand-text">
+        <h1>LinkLift</h1>
+        <p>Copy this page as a link</p>
+      </div>
+      <span id="status" class="pill" role="status" aria-live="polite"></span>
+    </header>
+
+    <main>
+      <section id="card" class="card" aria-label="Link to copy">
+        <div class="page">
+          <span id="avatar" class="avatar" aria-hidden="true"></span>
+          <div class="page-text">
+            <div id="page-title" class="page-title"></div>
+            <div id="page-host" class="page-host"></div>
+          </div>
+        </div>
+        <pre id="preview" aria-label="Preview of the copied link"></pre>
+      </section>
+
+      <h2 class="section-label" id="formats-label">Format</h2>
+      <div id="formats" role="group" aria-labelledby="formats-label"></div>
+
+      <div class="options">
+        <label class="switch-row">
+          <span>Remove tracking parameters</span>
+          <input type="checkbox" role="switch" id="strip" />
+        </label>
+        <label class="switch-row">
+          <span>Copy as soon as the popup opens</span>
+          <input type="checkbox" role="switch" id="auto" />
+        </label>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <span>Press <kbd>1</kbd>–<kbd>5</kbd> to switch format</span>
+      <span class="foot-private">No data collected</span>
+    </footer>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

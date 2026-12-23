@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinkLift: copy any page as a Markdown link in one click</title>
+<meta name="description" content="LinkLift is a free, open-source Chrome extension that copies the current page as a Markdown, rich text, HTML or plain link in one click, with tracking parameters removed.">
+<meta property="og:title" content="LinkLift: copy any page as a link, in one click">
+<meta property="og:description" content="Markdown, rich text, HTML or plain text. Free, open source, and no data collected.">
+<meta property="og:image" content="https://png261.github.io/linklift/assets/og.png">
+<meta property="og:url" content="https://png261.github.io/linklift/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top"><img src="assets/icon.svg" alt="" width="28" height="28">LinkLift</a>
+    <nav aria-label="Main">
+      <a href="#demo">Demo</a>
+      <a href="#features">Features</a>
+      <a href="#privacy">Privacy</a>
+      <a href="https://github.com/png261/linklift">GitHub</a>
+    </nav>
+    <a class="btn btn-sm" href="https://chromewebstore.google.com/detail/ojfjcjklfcglgnkajkapjjmfaolgnbjb">Add to Chrome</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="dot"></span>Free and open source</p>
+      <h1>Copy any page as a link, <span class="grad">in one click.</span></h1>
+      <p class="lead">LinkLift puts a ready-to-paste link to the current page on your clipboard: Markdown, rich text, HTML or plain text, with the tracking parameters removed.</p>
+      <div class="cta">
+        <a class="btn" href="https://chromewebstore.google.com/detail/ojfjcjklfcglgnkajkapjjmfaolgnbjb">Add to Chrome<span class="btn-note">It's free</span></a>
+        <a class="btn btn-ghost" href="https://github.com/png261/linklift">View on GitHub</a>
+      </div>
+      <p class="fine">The Chrome Web Store listing is in review. Until it is approved, you can <a href="#install">install from source</a>.</p>
+    </div>
+    <div class="hero-art">
+      <div class="glow" aria-hidden="true"></div>
+      <picture>
+        <source srcset="assets/popup-dark.png" media="(prefers-color-scheme: dark)">
+        <img class="shot" src="assets/popup-light.png" width="360" height="618" alt="The LinkLift popup showing a copied Markdown link and five link formats">
+      </picture>
+    </div>
+  </section>
+
+  <section id="demo" class="wrap section">
+    <h2>Try it here</h2>
+    <p class="sub">Pick a format and see exactly what LinkLift copies for this example page.</p>
+    <div class="demo">
+      <div class="demo-page">
+        <span class="avatar" aria-hidden="true">E</span>
+        <div><strong>Markdown - Wikipedia</strong><span class="url">en.wikipedia.org/wiki/Markdown?utm_source=newsletter&amp;fbclid=abc123</span></div>
+      </div>
+      <div class="tabs" role="group" aria-label="Link format">
+        <button type="button" data-f="markdown" aria-pressed="true">Markdown</button>
+        <button type="button" data-f="rich" aria-pressed="false">Rich text</button>
+        <button type="button" data-f="html" aria-pressed="false">HTML</button>
+        <button type="button" data-f="text" aria-pressed="false">Title and URL</button>
+        <button type="button" data-f="url" aria-pressed="false">URL only</button>
+      </div>
+      <pre id="out" aria-live="polite"></pre>
+      <div class="demo-foot">
+        <label class="switch"><input type="checkbox" id="strip" role="switch" checked><span>Remove tracking parameters</span></label>
+        <button type="button" class="btn btn-sm" id="copy">Copy</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="wrap section">
+    <h2>Small tool, sharp edges</h2>
+    <p class="sub">Everything it does, it does in one step.</p>
+    <div class="grid">
+      <article><span class="ic">[ ]</span><h3>Five formats</h3><p>Markdown, rich text link, HTML, title and URL, or the URL alone.</p></article>
+      <article><span class="ic">⌥⇧C</span><h3>One shortcut</h3><p>Press Alt+Shift+C and the link is copied before you look at the popup.</p></article>
+      <article><span class="ic">−utm</span><h3>Clean links</h3><p>Removes utm_, fbclid, gclid and other tracking parameters. One switch turns it off.</p></article>
+      <article><span class="ic">Aa</span><h3>Real rich text</h3><p>Pastes as a clickable link in Google Docs, Gmail, Notion and Slack.</p></article>
+      <article><span class="ic">1–5</span><h3>Keyboard first</h3><p>Switch format with the number keys. LinkLift remembers the one you used last.</p></article>
+      <article><span class="ic">◐</span><h3>Light and dark</h3><p>Follows your system theme, with a popup that stays out of the way.</p></article>
+    </div>
+  </section>
+
+  <section id="privacy" class="wrap section">
+    <div class="panel">
+      <div>
+        <h2>Private by design</h2>
+        <p class="sub">LinkLift has no server, no account and no analytics.</p>
+      </div>
+      <ul class="checks">
+        <li><strong>No data collected.</strong> Nothing is stored on a server or sent anywhere.</li>
+        <li><strong>Two permissions.</strong> <code>activeTab</code> to read the title and address of the tab you are on, only when you open LinkLift, and <code>storage</code> for your settings.</li>
+        <li><strong>Open source.</strong> Every line is on <a href="https://github.com/png261/linklift">GitHub</a> under the MIT licence.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="install" class="wrap section">
+    <h2>Install</h2>
+    <div class="two">
+      <article class="card">
+        <h3>Chrome Web Store</h3>
+        <p>The listing is in review. Once it is approved, this button installs LinkLift in one click.</p>
+        <a class="btn btn-sm" href="https://chromewebstore.google.com/detail/ojfjcjklfcglgnkajkapjjmfaolgnbjb">Add to Chrome</a>
+      </article>
+      <article class="card">
+        <h3>From source</h3>
+        <pre class="code">git clone https://github.com/png261/linklift.git
+cd linklift
+pnpm install
+pnpm build</pre>
+        <p>Then open <code>chrome://extensions</code>, turn on Developer mode, choose "Load unpacked" and select <code>.output/chrome-mv3</code>.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <span class="logo"><img src="assets/icon.svg" alt="" width="20" height="20">LinkLift</span>
+  <span>MIT licensed. Built with <a href="https://wxt.dev">WXT</a>.</span>
+  <a href="https://github.com/png261/linklift">GitHub</a>
+</footer>
+<script src="demo.js"></script>
+</body>
+</html>
